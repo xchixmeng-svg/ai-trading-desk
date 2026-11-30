@@ -1,0 +1,27 @@
+# Binance US-stock perpetuals + Yahoo history of those stocks (Chi, 2026-11-30). Public repo: free.
+name: bn-stocks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["market-data/us_bn/**", ".github/workflows/bn-stocks.yml"]
+permissions:
+  contents: write
+concurrency: {group: bn-stocks, cancel-in-progress: true}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pandas pyarrow requests yfinance
+      - working-directory: market-data/us_bn
+        run: python binance_stocks.py
+      - if: always()
+        working-directory: market-data/us_bn
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh release view bn-stocks >/dev/null 2>&1 || gh release create bn-stocks --title "Binance US-stock perps + stock history" --notes "See market-data/us_bn/binance_stocks.py"
+          gh release upload bn-stocks out/* --clobber
