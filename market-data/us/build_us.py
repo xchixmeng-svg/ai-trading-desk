@@ -63,9 +63,17 @@ for s in ["^GSPC", "^NDX", "^VIX", "SPY", "QQQ"]:
 pd.concat(ix).to_parquet(f"{OUT}/index.parquet", index=False)
 
 # 3) SEC revenue with filed dates
-tk = requests.get("https://www.sec.gov/files/company_tickers.json", headers=UA, timeout=60).json()
+def secget(u, **k):
+    t = k.pop("timeout", 120)
+    for i in range(5):
+        r = requests.get(u, headers=UA, timeout=t, **k)
+        say("SEC", u, r.status_code, r.headers.get("content-type"))
+        if r.status_code == 200: return r
+        say(r.text[:300]); time.sleep(15)
+    raise SystemExit("SEC blocked")
+tk = secget("https://www.sec.gov/files/company_tickers.json").json()
 cik = {v["ticker"].upper(): int(v["cik_str"]) for v in tk.values()}
-r = requests.get("https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip", headers=UA, timeout=1800, stream=True)
+r = secget("https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip", timeout=1800, stream=True)
 zp = f"{OUT}/../cf.zip"
 with open(zp, "wb") as f:
     for ch in r.iter_content(1 << 22): f.write(ch)
