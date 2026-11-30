@@ -15,7 +15,11 @@ DL = "https://data.binance.vision/"
 def ls(prefix):
     keys, pre, marker = [], [], ""
     while True:
-        r = requests.get(S3, params={"delimiter": "/", "prefix": prefix, "marker": marker}, timeout=60).text
+        for i in range(6):
+            try:
+                r = requests.get(S3, params={"delimiter": "/", "prefix": prefix, "marker": marker}, timeout=60).text; break
+            except Exception as e:
+                print("retry", prefix, e, flush=True); time.sleep(10)
         pre += re.findall(r"<Prefix>([^<]+)</Prefix>", r)[1:] if "<CommonPrefixes>" in r else []
         keys += re.findall(r"<Key>([^<]+)</Key>", r)
         if "<IsTruncated>true</IsTruncated>" not in r: break
@@ -25,9 +29,12 @@ def ls(prefix):
 _, syms = ls("data/futures/um/monthly/klines/")
 syms = [p.rstrip("/").split("/")[-1] for p in syms]
 print("all um symbols", len(syms), flush=True)
+US = set(requests.get("https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/all/all_tickers.txt", timeout=60).text.split())
+US |= {"SPY", "QQQ", "IWM", "GLD", "SLV", "USO", "DIA"}
+print("US tickers", len(US), flush=True)
 cand = []
 for s in syms:
-    if not s.endswith("USDT") or s.startswith("1000"): continue
+    if not s.endswith("USDT") or s.startswith("1000") or s[:-4] not in US: continue
     k, _ = ls(f"data/futures/um/monthly/klines/{s}/1h/")
     months = sorted(re.findall(r"(\d{4}-\d{2})\.zip$", " ".join(k)))
     months = sorted(set(re.findall(r"-(\d{4}-\d{2})\.zip", " ".join(k))))
