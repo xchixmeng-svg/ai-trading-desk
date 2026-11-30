@@ -74,6 +74,6 @@ for s, t, *_ in rows:
         f = getzip(f"data/futures/um/monthly/fundingRate/{s}/{s}-fundingRate-{m}.zip", ["calc_time", "funding_interval_hours", "last_funding_rate"])
         if f is not None: f["symbol"] = s; F.append(f)
     print(s, len(K), len(F), flush=True)
-if K: pd.concat(K).apply(pd.to_numeric, errors="ignore").to_parquet(f"{OUT}/bn_klines_1h.parquet", index=False)
-if F: pd.concat(F).apply(pd.to_numeric, errors="ignore").to_parquet(f"{OUT}/bn_funding.parquet", index=False)
+if K: pd.concat(K).astype({c: float for c in KN}).to_parquet(f"{OUT}/bn_klines_1h.parquet", index=False)
+if F: pd.concat(F).astype({"calc_time": float, "funding_interval_hours": float, "last_funding_rate": float}).to_parquet(f"{OUT}/bn_funding.parquet", index=False)
 print("done", len(rows), "stock perps")
