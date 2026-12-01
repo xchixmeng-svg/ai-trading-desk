@@ -1,0 +1,31 @@
+# 台股 2026/01～08 日K＋法人逐日補資料（App K 線用，Chi 2026-12-01）。公開 repo：免費。
+name: tw-ohlcv
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/tw-ohlcv"]
+    paths: ["market-data/tw_ohlcv/fetch.py", ".github/workflows/tw-ohlcv.yml"]
+permissions:
+  contents: write
+concurrency: {group: tw-ohlcv, cancel-in-progress: true}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: {m: ["twse", "tpex"]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pandas pyarrow requests
+      - working-directory: market-data/tw_ohlcv
+        run: python fetch.py ${{ matrix.m }}
+      - if: always()
+        working-directory: market-data/tw_ohlcv
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          ls -la out || true
+          gh release view tw-chips >/dev/null 2>&1 || gh release create tw-chips --title "Taiwan chip data backfill" --notes "see market-data" || true
+          [ -n "$(ls out 2>/dev/null)" ] && gh release upload tw-chips out/* --clobber
