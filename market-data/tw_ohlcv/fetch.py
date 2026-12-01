@@ -28,6 +28,8 @@ def pick(tables, must):
     return None, []
 
 def col(f, *names):
+    for n in names:                      # 先找完全相同的欄名（避免「外資自營商買賣超股數」被當成「自營商買賣超股數」）
+        if n in f: return f.index(n)
     for n in names:
         for i, x in enumerate(f):
             if n in x: return i
