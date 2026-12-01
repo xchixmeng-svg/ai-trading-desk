@@ -1,0 +1,23 @@
+# FRED 信用利差／實質利率（Chi 研究，2026-12-02）。公開 repo：免費。
+name: fred
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/tw-ohlcv"]
+    paths: ["market-data/fred/fetch.py", ".github/workflows/fred.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pandas requests
+      - working-directory: market-data/fred
+        run: python fetch.py
+      - working-directory: market-data/fred
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release upload tw-chips out/* --clobber

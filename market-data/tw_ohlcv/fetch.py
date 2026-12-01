@@ -80,7 +80,7 @@ def tpex():
 def save(m, px, ins):
     a = pd.DataFrame(px, columns=["date", "code", "open", "high", "low", "close", "volume", "value"])
     b = pd.DataFrame(ins, columns=["date", "code", "foreign_net", "trust_net", "dealer_net"])
-    a.merge(b, on=["date", "code"], how="left").to_parquet(f"out/{m}_2026a.parquet")
+    a.merge(b, on=["date", "code"], how="left").to_parquet(f"out/{m}_{os.environ.get('TAG', '2026a')}.parquet")
     print("saved", m, len(a), len(b), a.date.nunique(), flush=True)
 
 {"twse": twse, "tpex": tpex}[sys.argv[1]]()

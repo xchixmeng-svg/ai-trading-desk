@@ -14,13 +14,14 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: {m: ["twse"]}
+      matrix: {m: ["twse", "tpex"]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install pandas pyarrow requests
       - working-directory: market-data/tw_ohlcv
+        env: {D0: "2026-08-26", D1: "2026-08-28", TAG: "2026gap"}
         run: python fetch.py ${{ matrix.m }}
       - if: always()
         working-directory: market-data/tw_ohlcv
