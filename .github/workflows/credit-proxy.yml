@@ -1,0 +1,22 @@
+# Yahoo 債券 ETF（信用利差替代），Chi 研究 2026-12-02。公開 repo：免費。
+name: credit-proxy
+on:
+  push:
+    branches: ["claude/tw-ohlcv"]
+    paths: ["market-data/fred/yahoo.py", ".github/workflows/credit-proxy.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pandas yfinance
+      - working-directory: market-data/fred
+        run: python yahoo.py
+      - working-directory: market-data/fred
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release upload tw-chips out/* --clobber
