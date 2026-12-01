@@ -1,23 +1,34 @@
-# Taiwan chip data backfill: TPEx institutional, TDCC holder dispersion, MOPS director holdings (Chi, 2026-12-01). Public repo: free.
+# Taiwan chip data backfill: TPEx institutional 2020-25, TDCC holder dispersion (1 year), MOPS director holdings 2021-26 (Chi, 2026-12-01). Public repo: free.
 name: tw-chips
 on:
   workflow_dispatch:
-    inputs:
-      job: {description: "probe | run", default: "probe"}
   push:
     branches: [main]
-    paths: ["market-data/tw_chips/**", ".github/workflows/tw-chips.yml"]
+    paths: ["market-data/tw_chips/fetch.py", ".github/workflows/tw-chips.yml"]
 permissions:
   contents: write
 concurrency: {group: tw-chips, cancel-in-progress: true}
 jobs:
-  probe:
+  fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ["tpex", "tdcc 0 8", "tdcc 1 8", "tdcc 2 8", "tdcc 3 8", "tdcc 4 8", "tdcc 5 8", "tdcc 6 8", "tdcc 7 8",
+               "mops 0 10", "mops 1 10", "mops 2 10", "mops 3 10", "mops 4 10", "mops 5 10", "mops 6 10", "mops 7 10", "mops 8 10", "mops 9 10"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install pandas pyarrow requests lxml
+      - run: pip install pandas pyarrow requests
       - working-directory: market-data/tw_chips
-        run: python probe.py
+        continue-on-error: true
+        run: python fetch.py ${{ matrix.task }}
+      - if: always()
+        working-directory: market-data/tw_chips
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          ls -la out || true
+          gh release view tw-chips >/dev/null 2>&1 || gh release create tw-chips --title "Taiwan chip data backfill" --notes "See market-data/tw_chips/fetch.py" || true
+          [ -n "$(ls out 2>/dev/null)" ] && gh release upload tw-chips out/* --clobber
