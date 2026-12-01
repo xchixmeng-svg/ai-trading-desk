@@ -1,0 +1,23 @@
+# Taiwan chip data backfill: TPEx institutional, TDCC holder dispersion, MOPS director holdings (Chi, 2026-12-01). Public repo: free.
+name: tw-chips
+on:
+  workflow_dispatch:
+    inputs:
+      job: {description: "probe | run", default: "probe"}
+  push:
+    branches: [main]
+    paths: ["market-data/tw_chips/**", ".github/workflows/tw-chips.yml"]
+permissions:
+  contents: write
+concurrency: {group: tw-chips, cancel-in-progress: true}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pandas pyarrow requests lxml
+      - working-directory: market-data/tw_chips
+        run: python probe.py
