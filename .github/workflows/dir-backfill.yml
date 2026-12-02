@@ -1,0 +1,25 @@
+# 董監持股全市場回補（2026/06～11），App／V2.3 上線用（Chi 2026-12-02）。公開 repo：免費。
+name: dir-backfill
+on:
+  push:
+    branches: ["claude/tw-ohlcv"]
+    paths: ["market-data/dir_probe/backfill.py", ".github/workflows/dir-backfill.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: {ym: ["115 6","115 7","115 8","115 9","115 10","115 11"]}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests pandas
+      - working-directory: market-data/dir_probe
+        run: mkdir -p out && python backfill.py ${{ matrix.ym }}
+      - if: always()
+        working-directory: market-data/dir_probe
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: '[ -n "$(ls out 2>/dev/null)" ] && gh release upload tw-chips out/* --clobber'
