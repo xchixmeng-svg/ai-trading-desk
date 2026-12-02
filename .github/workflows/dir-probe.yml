@@ -1,0 +1,12 @@
+name: dir-probe
+on:
+  push:
+    branches: ["claude/tw-ohlcv"]
+    paths: ["market-data/dir_probe/probe.py", ".github/workflows/dir-probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests && python market-data/dir_probe/probe.py
