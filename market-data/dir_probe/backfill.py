@@ -2,7 +2,7 @@
 import sys, time, re, requests, pandas as pd
 from html.parser import HTMLParser
 roc_y, m = int(sys.argv[1]), int(sys.argv[2])
-codes = open("codes.txt").read().split()
+codes = open(sys.argv[3] if len(sys.argv) > 3 else "codes.txt").read().split()
 H = {"User-Agent": "Mozilla/5.0"}
 S = requests.Session()
 def num(s):
@@ -29,7 +29,9 @@ for i, c in enumerate(codes):
         except Exception as e:
             time.sleep(5)
     out.append((c, f"{roc_y+1911}-{m:02d}", dh, dp))
-    if i % 200 == 0: print(i, c, dh, dp, flush=True)
+    if i % 100 == 0:
+        print(i, c, dh, dp, flush=True)
+        pd.DataFrame(out, columns=["code", "ym", "dh", "dp"]).to_csv(f"out/dir_{roc_y+1911}{m:02d}.csv", index=False)   # 中途存檔，超時也不會全丟
     time.sleep(0.4)
 pd.DataFrame(out, columns=["code", "ym", "dh", "dp"]).to_csv(f"out/dir_{roc_y+1911}{m:02d}.csv", index=False)
 print("done", sum(1 for x in out if x[2] is not None), len(out))

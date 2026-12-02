@@ -1,4 +1,4 @@
-# 董監持股全市場回補（2026/06～11），App／V2.3 上線用（Chi 2026-12-02）。公開 repo：免費。
+# 董監持股回補（2026/07～11，只抓 6 月以來 20 日均成交額 ≥2,000 萬的 1,189 檔，Chi 2026-12-02：只抓要的），App／V2.3 上線用（Chi 2026-12-02）。公開 repo：免費。
 name: dir-backfill
 on:
   push:
@@ -12,13 +12,13 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 3
-      matrix: {ym: ["115 6","115 7","115 8","115 9","115 10","115 11"]}
+      max-parallel: 2
+      matrix: {ym: ["115 7","115 10","115 8","115 9","115 11"]}
     steps:
       - uses: actions/checkout@v4
       - run: pip install requests pandas
       - working-directory: market-data/dir_probe
-        run: mkdir -p out && python backfill.py ${{ matrix.ym }}
+        run: mkdir -p out && python backfill.py ${{ matrix.ym }} codes_need.txt
       - if: always()
         working-directory: market-data/dir_probe
         env: {GH_TOKEN: "${{ github.token }}"}
