@@ -66,6 +66,7 @@ ATD_DOMAIN=$DOMAIN
 ATD_CORS_ORIGINS=https://$DOMAIN
 ATD_BILLING_TOKEN=$(md atd-billing-token)
 ATD_LIVE_MODE=$(md atd-live-mode)
+ATD_LIVE_CAP_USD=$(md atd-live-cap)
 ATD_BINANCE_KEY=$(md atd-binance-key)
 ATD_BINANCE_SECRET=$(md atd-binance-secret)
 ATD_TG_TOKEN=$(md atd-tg-token)
